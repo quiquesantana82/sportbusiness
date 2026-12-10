@@ -1551,10 +1551,6 @@ body {
           <input type="text" class="form-input" id="f-altura" placeholder="Ej: 1.82m">
         </div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Valor de mercado (Transfermarkt)</label>
-        <input type="text" class="form-input" id="f-valor" placeholder="Ej: €1.5M">
-      </div>
 
       <div class="stats-input-group" style="border-color:var(--accent);">
         <div class="stats-input-group-title" style="color:var(--accent-light);">📊 Estadísticas por Excel (Wyscout)</div>
@@ -1726,7 +1722,7 @@ function playerToRow(p) {
     pais: p.pais,
     nacionalidad: p.nacionalidad,
     altura: p.altura,
-    valor: p.valor,
+    valor: null, // ya no se usa: se borra al guardar
     stat1_label: p.stat1?.label || '',
     stat1_val: p.stat1?.val || '',
     stat2_label: p.stat2?.label || '',
@@ -2107,7 +2103,7 @@ function showFicha(idx) {
           <div class="ficha-pos-badge">${p.posicion || ''}</div>
           <div class="ficha-club">${p.club || ''}${p.pais ? ' · ' + p.pais : ''}</div>
           ${p.seleccion ? `<div class="seleccion-badge">🏆 Selección Nacional <span style="font-weight:400;opacity:0.8;">${p.seleccionText ? '· ' + p.seleccionText : ''}</span></div>` : ''}
-          ${p.valor ? `<div class="ficha-market" style="margin-top:10px;"><div class="ficha-market-label">Valor Mercado</div><div class="ficha-market-val">${p.valor}</div></div>` : ''}
+
         </div>
       </div>
     </div>
@@ -2243,10 +2239,6 @@ async function exportPlayerPdf(idx) {
               <div style="display:inline-block;background:#1a6fa8;color:white;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.08em;padding:4px 9px;border-radius:4px;text-transform:uppercase;margin:8px 0;">${p.posicion || ''}</div>
               <div style="font-size:13px;color:#8a9ab5;margin-bottom:10px;">${p.club || ''}${p.pais ? ' · ' + p.pais : ''}</div>
               ${p.seleccion ? `<div style="display:inline-flex;align-items:center;gap:6px;background:rgba(61,186,126,0.1);border:1px solid rgba(61,186,126,0.3);color:#3dba7e;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;margin-bottom:8px;">🏆 Selección Nacional ${p.seleccionText ? '· ' + p.seleccionText : ''}</div><br>` : ''}
-              ${p.valor ? `<div style="background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.3);border-radius:8px;padding:8px 10px;display:inline-block;margin-top:6px;">
-                <div style="font-size:9px;color:#c9a227;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.1em;">Valor Mercado</div>
-                <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:#c9a227;line-height:1.1;">${p.valor}</div>
-              </div>` : ''}
             </div>
           </div>
         </div>
@@ -2418,7 +2410,6 @@ function getFormData() {
     pais: document.getElementById('f-pais').value.trim(),
     nacionalidad: document.getElementById('f-nacionalidad').value.trim(),
     altura: document.getElementById('f-altura').value.trim(),
-    valor: document.getElementById('f-valor').value.trim(),
     stat1: { label: document.getElementById('f-stat1-label').value.trim(), val: document.getElementById('f-stat1-val').value.trim() },
     stat2: { label: document.getElementById('f-stat2-label').value.trim(), val: document.getElementById('f-stat2-val').value.trim() },
     stat3: { label: document.getElementById('f-stat3-label').value.trim(), val: document.getElementById('f-stat3-val').value.trim() },
@@ -2435,7 +2426,7 @@ function getFormData() {
 }
 
 function clearForm() {
-  ['f-nombre','f-nacimiento','f-club','f-pais','f-nacionalidad','f-altura','f-valor',
+  ['f-nombre','f-nacimiento','f-club','f-pais','f-nacionalidad','f-altura',
    'f-stat1-label','f-stat1-val','f-stat2-label','f-stat2-val','f-stat3-label','f-stat3-val',
    'f-trayectoria','f-seleccion-text','f-bio','f-video','f-video2','f-video3','f-video4','f-foto'].forEach(id => {
     document.getElementById(id).value = '';
@@ -2729,7 +2720,6 @@ function editPlayer(idx) {
   document.getElementById('f-pais').value = p.pais || '';
   document.getElementById('f-nacionalidad').value = p.nacionalidad || '';
   document.getElementById('f-altura').value = p.altura || '';
-  document.getElementById('f-valor').value = p.valor || '';
   document.getElementById('f-stat1-label').value = p.stat1?.label || '';
   document.getElementById('f-stat1-val').value = p.stat1?.val || '';
   document.getElementById('f-stat2-label').value = p.stat2?.label || '';
