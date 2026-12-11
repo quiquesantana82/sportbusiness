@@ -84,7 +84,8 @@ const DT_SEED = [{
 }];
 
 const dtEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const dtUrl = s => { const v = String(s || '').trim(); return /^(https?:\/\/|\/)/i.test(v) ? dtEsc(v) : ''; };
+// links de imágenes/PDF: http(s) o rutas del propio sitio (nunca javascript: ni otros esquemas)
+const dtUrl = s => { const v = String(s || '').trim(); return (/^https?:\/\//i.test(v) || (v && !v.includes(':'))) ? dtEsc(v) : ''; };
 
 // ─── DATOS ───
 function dtRowToCoach(r) {
@@ -340,8 +341,8 @@ const DT_SISTEMAS = {
 const DT_FASES = [
   { key: 'tenencia', nombre: 'Salida con tenencia', desc: 'Los laterales se abren y suben, el equipo se ensancha y la pelota circula desde el arquero hasta los de arriba.', x0: 26, x1: 76, sy: 1.12, gk: 6, lat: 16, shift: 0 },
   { key: 'presion', nombre: 'Presión alta', desc: 'Pérdida o saque rival: todo el bloque sube, los delanteros cierran la salida y el equipo recupera cerca del arco rival.', x0: 50, x1: 90, sy: .86, gk: 22, lat: 6, shift: .3 },
-  { key: 'repliegue', nombre: 'Equilibrio defensivo', desc: 'Si la presión se salta, el bloque se junta en dos líneas compactas y achica espacios por dentro.', x0: 18, x1: 46, sy: .72, gk: 4, lat: 0, shift: .28 },
-  { key: 'transicion', nombre: 'Transición rápida', desc: 'Recuperación y salida vertical: pase al espacio y llegada con varios hombres al área rival.', x0: 40, x1: 95, sy: 1.0, gk: 10, lat: 10, shift: 0 },
+  { key: 'repliegue', nombre: 'Equilibrio defensivo', desc: 'Si la presión se salta, el bloque se junta en dos líneas compactas y achica espacios por dentro.', x0: 22, x1: 50, sy: .72, gk: 5, lat: 0, shift: .28 },
+  { key: 'transicion', nombre: 'Transición rápida', desc: 'Recuperación y salida vertical: pase al espacio y llegada con varios hombres al área rival.', x0: 40, x1: 86, sy: 1.0, gk: 10, lat: 10, shift: 0 },
 ];
 
 function dtBuildTeam(sistema) {
@@ -373,7 +374,7 @@ function dtBallPath(team, f, pos) {
   if (f.key === 'tenencia') return [pos[0], pick(back, 1), pick(mid, Math.floor(mid.length / 2)), pick(back, back.length - 1), pick(byLine(Math.min(1, lines)), mid.length - 1), pick(top, 0)];
   if (f.key === 'presion') return [[99, 34], [96, 16], [90, 12], pick(top, 0)];
   if (f.key === 'repliegue') return [[70, 58], [56, 52], [48, 44], pick(mid, mid.length - 1)];
-  return [pick(mid, 0), pick(top, top.length - 1), [92, 40], [104.6, 34]];
+  return [pick(mid, 1), pick(top, top.length - 1), [104.6, 33]];
 }
 
 let _dtTac = null; // estado de la animación activa
