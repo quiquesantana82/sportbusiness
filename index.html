@@ -1290,6 +1290,7 @@ body {
 }
 
 </style>
+<link rel="stylesheet" href="/tecnicos.css">
 </head>
 <body>
 
@@ -1310,6 +1311,13 @@ body {
       <div class="splash-btn-text">
         <strong>Jugadores</strong>
         <span>Fichas y perfiles</span>
+      </div>
+    </button>
+    <button class="splash-btn" onclick="showSection('tecnicos')">
+      <div class="splash-btn-icon">📋</div>
+      <div class="splash-btn-text">
+        <strong>Directores técnicos</strong>
+        <span>Perfiles de entrenadores</span>
       </div>
     </button>
     <button class="splash-btn" onclick="showSection('noticias')">
@@ -1348,6 +1356,16 @@ body {
 
   <!-- FICHA -->
   <div class="section" id="section-ficha"></div>
+
+  <!-- DIRECTORES TÉCNICOS (listado + perfil; ver tecnicos.js) -->
+  <div class="section" id="section-tecnicos">
+    <div class="section-header">
+      <h2>Directores técnicos</h2>
+      <p id="dt-count-label">Cargando...</p>
+    </div>
+    <div class="dt-grid" id="dt-grid"></div>
+  </div>
+  <div class="section" id="section-tecnico"></div>
 
   <!-- NOTICIAS -->
   <div class="section" id="section-noticias">
@@ -1497,6 +1515,7 @@ body {
       <button class="tab active" onclick="switchAdminTab('agregar', this)">+ Agregar</button>
       <button class="tab" onclick="switchAdminTab('jugadores', this)">Jugadores</button>
       <button class="tab" onclick="switchAdminTab('noticias-admin', this)">Noticias</button>
+      <button class="tab" onclick="switchAdminTab('tecnicos-admin', this)">Técnicos</button>
     </div>
 
     <!-- TAB: AGREGAR JUGADOR -->
@@ -1689,6 +1708,9 @@ body {
       <button class="btn-primary" onclick="saveNews()">💾 Publicar noticia</button>
       <div id="admin-news-list" style="margin-top:20px;"></div>
     </div>
+
+    <!-- TAB: TÉCNICOS (el formulario lo arma tecnicos.js) -->
+    <div class="tab-content" id="tab-tecnicos-admin"></div>
   </div>
 </div>
 
@@ -1766,7 +1788,8 @@ function playerToRow(p) {
 async function getPlayers() {
   const { data, error } = await sb.from('players').select('*').eq('empresa', 'sportbusiness').order('created_at', { ascending: true });
   if (error) { console.error('Error cargando jugadores:', error); showToast('⚠️ Error al cargar jugadores'); return []; }
-  return data.map(rowToPlayer);
+  // los directores técnicos viven en la misma tabla (stats_source = 'tecnico') y tienen su propia sección
+  return data.filter(r => r.stats_source !== 'tecnico').map(rowToPlayer);
 }
 
 async function insertPlayer(p) {
@@ -1812,9 +1835,10 @@ async function showSection(name) {
   app.style.display = 'flex';
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('section-' + name).classList.add('active');
-  const titles = { jugadores: 'Jugadores', noticias: 'Noticias', quienes: 'Quiénes Somos' };
+  const titles = { jugadores: 'Jugadores', tecnicos: 'Directores Técnicos', noticias: 'Noticias', quienes: 'Quiénes Somos' };
   document.getElementById('topbar-title').textContent = titles[name] || '';
   if (name === 'jugadores') await renderGrid();
+  if (name === 'tecnicos') await renderTecnicos();
   if (name === 'noticias') await renderNews();
   window.scrollTo(0, 0);
 }
@@ -2413,7 +2437,7 @@ function setPosicion(v) {
 }
 
 function irATabAdmin(name) {
-  const i = { 'agregar': 0, 'jugadores': 1, 'noticias-admin': 2 }[name];
+  const i = { 'agregar': 0, 'jugadores': 1, 'noticias-admin': 2, 'tecnicos-admin': 3 }[name];
   return switchAdminTab(name, document.querySelectorAll('#admin-panel .tabs .tab')[i]);
 }
 
@@ -2440,6 +2464,7 @@ async function switchAdminTab(name, btn) {
   document.getElementById('tab-' + name).classList.add('active');
   if (name === 'jugadores') await renderAdminPlayers();
   if (name === 'noticias-admin') await renderAdminNews();
+  if (name === 'tecnicos-admin') await dtRenderAdminList();
 }
 
 document.getElementById('f-seleccion').addEventListener('change', function() {
@@ -2898,6 +2923,7 @@ async function checkDeepLink() {
 }
 window.addEventListener('DOMContentLoaded', checkDeepLink);
 </script>
+<script src="/tecnicos.js"></script>
 <script>document.querySelectorAll('[data-logo]').forEach(function(e){e.src=document.getElementById('splash-img').src;});</script>
 </body>
 </html>
